@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT × Comet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#2765fa; --berry:#ef426f; --yellow:#eaef29;
+    --green:#1fa05e; --paper:#f2f1f0; --ink:#000;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{background:#d8d6d4;font-family:'Montserrat',Arial,sans-serif;color:var(--ink);}
+  body{display:flex;flex-direction:column;align-items:center;gap:48px;padding:48px 0;}
+  a{color:inherit;}
+  .page{position:relative;width:1280px;height:720px;background:var(--paper);overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,.18);flex-shrink:0;}
+  .folio{position:absolute;bottom:26px;left:64px;right:64px;display:flex;justify-content:space-between;align-items:baseline;font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;}
+  .folio .cite{color:var(--blue);}
+  .eyebrow{font-family:'Space Grotesk',sans-serif;font-size:12.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.06;}
+  .rule{position:absolute;top:88px;left:0;width:100%;height:60px;pointer-events:none;}
+  .rule polyline,.rule line{stroke:var(--ink);stroke-width:1.5;fill:none;}
+
+  .chip{display:inline-flex;align-items:center;gap:5px;font-family:'Space Grotesk',sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.04em;text-decoration:none;border:1px solid var(--ink);padding:3px 9px;background:#fff;transition:background .12s,color .12s;}
+  .chip:hover{background:var(--ink);color:var(--paper);}
+  .chip::after{content:"↗";font-size:10px;}
+  .chip.verify{border-style:dotted;}
+
+  .stamp{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--berry);border:1.5px solid var(--berry);padding:3px 8px;transform:rotate(-2deg);white-space:nowrap;background:var(--paper);}
+
+  .stat{font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .down{color:var(--berry);}
+  .up{color:var(--green);}
+  .flat{color:rgba(0,0,0,.45);}
+
+  /* ═══ COVER ═══ */
+  .cover{display:flex;flex-direction:column;justify-content:flex-end;padding:64px;}
+  .cover .co-brand{position:absolute;top:52px;left:64px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;}
+  .cover .co-brand span{color:var(--blue);}
+  .cover h1{font-size:110px;letter-spacing:-.02em;margin-bottom:20px;}
+  .cover h1 em{font-style:normal;color:var(--blue);}
+  .cover .sub{font-size:16px;max-width:560px;line-height:1.6;}
+  .cover .plate{position:absolute;right:0;top:0;bottom:0;width:340px;background:var(--ink);display:flex;align-items:flex-end;padding:64px 44px;}
+  .cover .plate p{color:var(--paper);font-family:'Space Grotesk',sans-serif;font-size:15px;line-height:1.7;}
+  .cover .plate p b{color:var(--yellow);font-weight:500;}
+
+  /* ═══ METHOD OPENER ═══ */
+  .m-opener{padding:150px 64px 64px;display:grid;grid-template-columns:430px 1fr;gap:64px;}
+  .m-opener h2{font-size:46px;letter-spacing:-.015em;}
+  .m-opener .kw{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .kw-label{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin-right:4px;}
+  .kw span{background:var(--yellow);padding:5px 12px;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:500;}
+  .steps{display:flex;flex-direction:column;}
+  .step{display:grid;grid-template-columns:44px 1fr;gap:20px;padding:19px 0;border-bottom:1px solid rgba(0,0,0,.18);align-items:baseline;}
+  .step:last-child{border-bottom:none;}
+  .step .n{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--blue);}
+  .step h4{font-size:18px;margin-bottom:5px;}
+  .step p{font-size:13.5px;line-height:1.6;color:rgba(0,0,0,.78);}
+
+  /* ═══ ANALYSIS SLIDES ═══ */
+  .an{padding:130px 64px 64px;}
+  .an h3{font-size:29px;margin-bottom:20px;}
+  .cards{display:grid;gap:18px;grid-template-columns:1fr 1fr 1fr;}
+  .card{border:1.5px solid var(--ink);background:#fff;display:flex;flex-direction:column;}
+  .card .head{padding:11px 16px 9px;border-bottom:1px solid rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .card .head h4{font-size:16.5px;}
+  .card .head .subs{font-family:'Space Grotesk',sans-serif;font-size:11.5px;font-weight:500;white-space:nowrap;}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;padding:8px 16px 8px;gap:6px;}
+  .stats div{display:flex;flex-direction:column;gap:2px;}
+  .stats .k{font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,0,0,.5);}
+  .stats .v{font-size:13.5px;}
+  .card .obs{padding:0 16px 9px;font-size:12px;line-height:1.5;}
+  .card .obs b{font-weight:600;}
+  .card .links{padding:0 16px 11px;display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;}
+  .strip{margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;border-top:1.5px solid var(--ink);padding-top:16px;}
+  .so .tag{font-family:'Space Grotesk',sans-serif;font-size:9.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:5px;}
+  .so .fact{font-size:12px;line-height:1.5;margin-bottom:11px;color:rgba(0,0,0,.8);}
+  .so .opp{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16.5px;line-height:1.2;color:var(--blue);margin-bottom:5px;}
+  .so .why{font-size:12px;line-height:1.5;color:rgba(0,0,0,.8);}
+
+  /* ═══ ACT 1 CONCLUSIONS ═══ */
+  .concl{background:var(--ink);color:var(--paper);padding:118px 64px 60px;}
+  .concl .eyebrow{color:var(--yellow);}
+  .concl h2{font-size:33px;max-width:1050px;letter-spacing:-.015em;margin-bottom:22px;}
+  .concl .rule line,.concl .rule polyline{stroke:var(--paper);}
+  .concl .folio{color:rgba(242,241,240,.7);}
+  .concl .folio .cite{color:var(--yellow);}
+  .c-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-bottom:24px;}
+  .c-item .tag{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--yellow);margin-bottom:7px;}
+  .c-item p{font-size:12.5px;line-height:1.55;color:rgba(242,241,240,.88);}
+  .c-item p b{color:var(--paper);font-weight:600;}
+  .band{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:stretch;}
+  .panel{border:1px solid rgba(242,241,240,.35);padding:18px 22px;}
+  .panel .ptag{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow);margin-bottom:12px;}
+  .eq-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:baseline;font-family:'Space Grotesk',sans-serif;font-size:13px;padding:6px 0;border-bottom:1px dashed rgba(242,241,240,.25);}
+  .eq-row .lhs{color:rgba(242,241,240,.85);}
+  .eq-row .rhs{font-weight:700;color:var(--yellow);white-space:nowrap;}
+  .eq-result{display:flex;align-items:baseline;gap:18px;margin-top:14px;}
+  .eq-result .big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:58px;letter-spacing:-.02em;color:var(--yellow);line-height:1;}
+  .eq-result .gloss{font-size:12.5px;line-height:1.5;color:rgba(242,241,240,.88);max-width:330px;}
+  .conjecture q{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;line-height:1.32;quotes:"\201C" "\201D";margin-bottom:12px;}
+  .conjecture p{font-size:12.5px;line-height:1.55;color:rgba(242,241,240,.85);}
+  .conjecture p b{color:var(--paper);font-weight:600;}
+
+  /* ═══ THE SIX ═══ */
+  .six{padding:118px 64px 60px;}
+  .six h3{font-size:28px;margin-bottom:16px;}
+  .six-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .op{border:1.5px solid var(--ink);background:#fff;position:relative;display:block;text-decoration:none;}
+  .op .thumb{display:block;width:100%;height:168px;object-fit:cover;border-bottom:1.5px solid var(--ink);filter:grayscale(15%);}
+  .op .meta{padding:8px 13px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .op .src{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.5);white-space:nowrap;}
+  .op .src .x{color:var(--berry);font-weight:700;margin-left:6px;letter-spacing:.04em;}
+  .op h4{font-size:15px;}
+  .op .stamp{position:absolute;top:8px;right:8px;}
+
+  /* ═══ FORMAT SLIDES ═══ */
+  .fm{padding:118px 64px 58px;}
+  .fm h3{font-size:25px;margin-bottom:14px;}
+  .frow{display:grid;grid-template-columns:300px 1fr 300px;gap:22px;padding:16px 0;align-items:start;}
+  .frow + .frow{border-top:1.5px solid var(--ink);}
+  .fid .name{font-size:18px;margin-bottom:2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .fid .from{font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:7px;}
+  .fid .desc{font-size:11.5px;line-height:1.5;color:rgba(0,0,0,.8);margin-bottom:8px;}
+  .rlist{list-style:none;margin-bottom:10px;}
+  .rlist li{font-size:11px;line-height:1.45;padding-left:14px;position:relative;margin-bottom:4px;color:rgba(0,0,0,.85);}
+  .rlist li::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;background:var(--blue);}
+  .rlist li.warn::before{background:var(--berry);}
+  .rhead{font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:5px;}
+  .rep{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
+  .rep .pct{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--blue);}
+  .rep .lbl{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(0,0,0,.5);}
+  .repbar{height:5px;background:rgba(0,0,0,.12);position:relative;}
+  .repbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);}
+  .dots{display:grid;grid-template-columns:1fr 1fr;gap:7px 26px;padding-top:2px;}
+  .dim{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .dim .k{font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+  .pips{display:flex;gap:4px;}
+  .pip{width:9px;height:9px;border:1px solid var(--ink);border-radius:50%;}
+  .pip.on{background:var(--ink);}
+  .dhead{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.5);grid-column:1/-1;margin-bottom:-2px;}
+  .sen .shead{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:7px;}
+  .sen .tags{display:flex;flex-wrap:wrap;gap:4px;}
+  .sen .tags span{background:var(--yellow);font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:500;padding:3px 8px;}
+
+  /* ═══ VERDICT ═══ */
+  .final{background:var(--ink);color:var(--paper);padding:118px 64px 58px;}
+  .final .eyebrow{color:var(--yellow);}
+  .final h2{font-size:31px;margin-bottom:20px;max-width:1000px;}
+  .final .rule line,.final .rule polyline{stroke:var(--paper);}
+  .final .folio{color:rgba(242,241,240,.7);}
+  .final .folio .cite{color:var(--yellow);}
+  .final .stamp{background:transparent;transform:rotate(0);}
+  table.rank{width:100%;border-collapse:collapse;font-family:'Space Grotesk',sans-serif;}
+  table.rank th{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,241,240,.6);text-align:left;padding:8px 12px;border-bottom:1.5px solid var(--paper);font-weight:500;}
+  table.rank td{padding:10px 12px;border-bottom:1px solid rgba(242,241,240,.22);font-size:13px;vertical-align:middle;}
+  table.rank td.ipn{font-weight:700;font-size:14px;}
+  table.rank td.ipn .stamp{margin-left:8px;font-size:8px;padding:2px 6px;vertical-align:middle;}
+  table.rank .num{font-weight:700;}
+  table.rank .hi{color:var(--yellow);}
+  table.rank .lo{color:var(--berry);}
+  table.rank .cost{letter-spacing:.1em;}
+  table.rank td.note{font-family:'Montserrat',sans-serif;font-size:10.5px;line-height:1.4;color:rgba(242,241,240,.75);max-width:260px;}
+  .final .foot{margin-top:12px;font-size:11.5px;color:rgba(242,241,240,.75);font-family:'Space Grotesk',sans-serif;}
+  .final .foot span{color:var(--yellow);}
+</style>
+</head>
+<body>
+
+<!-- ═══ 1 · COVER ═══ -->
+<section class="page cover">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><line x1="0" y1="30" x2="940" y2="30"/></svg>
+  <div class="co-brand">YT <span>×</span> COMET</div>
+  <h1>YT <em>×</em> Comet</h1>
+  <p class="sub">Method 01 - competitor distillation and IP engineering. The survey, the six outliers, and the formats worth building.</p>
+  <div class="plate">
+    <p>Act 1 - the survey. Act 2 - the distillation. Every claim cites back to the workroom, <b>Comet × YouTube</b>, sections 01-07.</p>
+  </div>
+  <div class="folio"><span>YT × Comet</span><span>Method 01</span></div>
+</section>
+
+<!-- ═══ 2 · METHOD 01 - one kink ═══ -->
+<section class="page m-opener">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 520,30 560,10 1280,10"/></svg>
+  <div>
+    <div class="eyebrow">Method 01 - The instrument</div>
+    <h2>Distill what works. Engineer it for the brand.</h2>
+    <div class="kw">
+      <span class="kw-label">Keywords tested</span>
+      <span>sneaker</span><span>shoes</span><span>sneakers for men</span>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><h4>Survey the competitors</h4><p>Media pages and creators, global and Indian - subscribers, 28-day and 12-month view trends, monthly sub growth.</p></div></div>
+    <div class="step"><span class="n">2</span><div><h4>Distill the working IPs</h4><p>Isolate each channel's outliers and the repeatable format underneath them.</p></div></div>
+    <div class="step"><span class="n">3</span><div><h4>Uncover sentiment &amp; pain point</h4><p>Why did the outlier work - what feeling it recruited, what unmet demand it answered.</p></div></div>
+    <div class="step"><span class="n">4</span><div><h4>Engineer the IP for Comet</h4><p>Rebuild the proven format in the brand's voice - de-risked demand, original in the category.</p></div></div>
+  </div>
+  <div class="folio"><span>Method 01 · Competitor distillation</span><span class="cite">→ 02, 04</span></div>
+</section>
+
+<!-- ═══ 3 · MEDIA PAGES - two kinks ═══ -->
+<section class="page an">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,10 400,10 440,30 800,30 840,10 1280,10"/></svg>
+  <div class="eyebrow">04.1 - Media pages</div>
+  <h3>Big media runs on big features. And big media is shrinking.</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="head"><h4>Complex</h4><span class="subs">🇺🇸 6.9M</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat down">▼ 28%</span></div>
+        <div><span class="k">12 months</span><span class="v stat down">▼ 11%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat flat">±0 /mo</span></div>
+      </div>
+      <p class="obs">Outliers: Matt Damon, Conor McGregor, Mamdani. <b>The guest carries the format.</b></p>
+      <div class="links">
+        <a class="chip verify" href="https://www.youtube.com/@Complex" target="_blank">Channel</a>
+        <a class="chip" href="https://youtu.be/e35PVH3ksFA" target="_blank">Damon</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=dzsYBJLVFFs" target="_blank">McGregor</a>
+        <a class="chip" href="https://youtu.be/Lc08VDsaKvU" target="_blank">Mamdani</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Hypebeast</h4><span class="subs">🇺🇸 1.3M</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat down">▼ 26%</span></div>
+        <div><span class="k">12 months</span><span class="v stat down">▼ 7%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat flat">±0 /mo</span></div>
+      </div>
+      <p class="obs">Biggest outlier: the new <b>Diaries</b> IP, 4.7× and 4× over baseline.</p>
+      <div class="links">
+        <a class="chip verify" href="https://www.youtube.com/@hypebeast" target="_blank">Channel</a>
+        <a class="chip" href="https://youtu.be/4hXDxUmg2FU" target="_blank">Diaries · 4.7×</a>
+        <a class="chip" href="https://youtu.be/ZQYQewkHOsY" target="_blank">Diaries · 4×</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Mainstreet TV</h4><span class="subs">🇮🇳 156k</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat down">▼ 28%</span></div>
+        <div><span class="k">12 months</span><span class="v stat down">▼ 53%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 25 /mo</span></div>
+      </div>
+      <p class="obs">Six months silent, one post since. Biggest outlier: <b>“Sneakers under ₹10k.”</b></p>
+      <div class="links">
+        <a class="chip" href="https://www.youtube.com/@MainStreettv" target="_blank">Channel</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=rK4VCxPyFY4" target="_blank">Under ₹10k</a>
+      </div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Declining views across all three - the media model itself is losing reach.</p>
+      <div class="opp">Storytelling scales, coverage doesn't.</div>
+      <p class="why">The outliers are never product news - they are features and narratives. That's the format worth engineering.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Diaries out-performs everything else on Hypebeast's own channel.</p>
+      <div class="opp">Person-led beats product-led.</div>
+      <p class="why">A new IP built on people, not drops, is the one thing still growing inside a shrinking channel.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Mainstreet TV went dark for six months and hasn't recovered its cadence.</p>
+      <div class="opp">The seat is empty.</div>
+      <p class="why">India's only sneaker media page abandoned its slot - the audience it built now has nowhere to go.</p>
+    </div>
+  </div>
+  <div class="folio"><span>Method 01 · Media pages</span><span class="cite">→ 04.1</span></div>
+</section>
+
+<!-- ═══ 4 · GLOBAL CREATORS - three kinks ═══ -->
+<section class="page an">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 280,30 320,10 600,10 640,30 920,30 960,10 1280,10"/></svg>
+  <div class="eyebrow">04.2 - Creator pages · Global</div>
+  <h3>Consistent and technical beats sensational.</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="head"><h4>WearTesters</h4><span class="subs">🇺🇸 944k</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat up">▲ 3%</span></div>
+        <div><span class="k">12 months</span><span class="v stat up">▲ 17%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 1,000 /mo</span></div>
+      </div>
+      <p class="obs">Outliers 1.9× to 2.2× - all on <b>one consistent technical review format.</b></p>
+      <div class="links">
+        <a class="chip" href="https://www.youtube.com/@WearTesters" target="_blank">Channel</a>
+        <a class="chip" href="https://youtu.be/cK6KNMlgxhE" target="_blank">2.2× outlier</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Seth Fowler</h4><span class="subs">🇺🇸 1.3M</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat down">▼ 34%</span></div>
+        <div><span class="k">12 months</span><span class="v stat up">▲ 8%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 1,000 /mo</span></div>
+      </div>
+      <p class="obs">Outliers: <b>Top 10s and Jordans.</b> Repeatable, ceiling-bound.</p>
+      <div class="links">
+        <a class="chip" href="https://www.youtube.com/channel/UCgtHJiyE6ZwaJO65tdudDfw" target="_blank">Channel</a>
+        <a class="chip" href="https://youtu.be/8fb7KVTVC9w" target="_blank">Top 10 outlier</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Sneakeronomics</h4><span class="subs">🇺🇸 163k</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat down">▼ 20%</span></div>
+        <div><span class="k">12 months</span><span class="v stat down">▼ 20%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 200 /mo</span></div>
+      </div>
+      <p class="obs"><b>Favours news over craft</b> - and declines with the hype cycle.</p>
+      <div class="links">
+        <a class="chip" href="https://youtube.com/@sneakernomics5547" target="_blank">Channel</a>
+      </div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">The only channel in the set growing on views and subs at once.</p>
+      <div class="opp">Craft compounds.</div>
+      <p class="why">Consistency and technical depth built a durable audience - no news cycle, no sensationalism, no ceiling yet.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Subs still grow while 28-day views fall by a third.</p>
+      <div class="opp">Formats age. Audiences stay.</div>
+      <p class="why">List formats recruit reliably but exhaust - the subscriber base outlives the format that built it.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Views track the hype cycle down, 20% on both windows.</p>
+      <div class="opp">Hype is rented reach.</div>
+      <p class="why">A channel fuelled by news inherits the news cycle's decline - craft is the only owned asset.</p>
+    </div>
+  </div>
+  <div class="folio"><span>Method 01 · Global creators</span><span class="cite">→ 04.2</span></div>
+</section>
+
+<!-- ═══ 5 · INDIAN CREATORS - four kinks ═══ -->
+<section class="page an">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,10 200,10 240,30 420,30 460,10 640,10 680,30 860,30 900,10 1080,10 1120,30 1280,30"/></svg>
+  <div class="eyebrow">04.2 - Creator pages · India</div>
+  <h3>India has sneaker demand. It doesn't have a sneaker channel.</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="head"><h4>Formal Edit</h4><span class="subs">🇮🇳 6.2M</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat up">▲ 10%</span></div>
+        <div><span class="k">12 months</span><span class="v stat up">▲ 25%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 3,000 /mo</span></div>
+      </div>
+      <p class="obs">Lifestyle channel. Biggest sneaker video: <b>“Top 10 under ₹1,000.”</b></p>
+      <div class="links">
+        <a class="chip verify" href="https://www.youtube.com/@theformaledit" target="_blank">Channel</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=BcAVFNo_LrU" target="_blank">Top 10 under ₹1,000</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Smart Kicks</h4><span class="subs">🇮🇳 183k</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat up">▲ 8%</span></div>
+        <div><span class="k">12 months</span><span class="v stat down">▼ 53%</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat up">▲ 4,000 /mo</span></div>
+      </div>
+      <p class="obs">Niche evolves with the algorithm: <b>footwear science → resell → travel discovery.</b> Outliers: 62× Mumbai factory vlog, 46.6× selling Travis pairs in Bengaluru.</p>
+      <div class="links">
+        <a class="chip" href="https://www.youtube.com/c/smartkicks" target="_blank">Channel</a>
+        <a class="chip" href="https://youtu.be/xvykdsrSYes" target="_blank">Mumbai factory · 62×</a>
+        <a class="chip" href="https://youtu.be/xtxS4vbD330" target="_blank">Travis in Blr · 46.6×</a>
+        <a class="chip" href="https://www.youtube.com/watch?v=t0tSWAx0fss" target="_blank">Hong Kong · 7.2×</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h4>Ronit Kamble</h4><span class="subs">🇮🇳 @thesneakerguy</span></div>
+      <div class="stats">
+        <div><span class="k">28 days</span><span class="v stat flat">-</span></div>
+        <div><span class="k">12 months</span><span class="v stat flat">-</span></div>
+        <div><span class="k">Sub growth</span><span class="v stat flat">not tracked</span></div>
+      </div>
+      <p class="obs">Top 10s and Best 5s - <b>the American template, transposed</b> - without the technical review prowess of Fowler or WearTesters.</p>
+      <div class="links">
+        <a class="chip" href="https://youtube.com/@thesneakerguy" target="_blank">Channel</a>
+      </div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">A lifestyle audience of 6.2M made a budget sneaker list its biggest sneaker video.</p>
+      <div class="opp">Demand hides in adjacent audiences.</div>
+      <p class="why">Sneaker appetite exists at scale - it's just being served as a side dish on channels about something else.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">Three niche pivots in sequence - science, resell, travel - each timed to what the algorithm began favouring.</p>
+      <div class="opp">His pivots map YouTube's preference.</div>
+      <p class="why">Smart Kicks is a live record of where sneaker demand is moving - and 4,000 subs/mo arriving through a 53% view decline shows an audience still waiting for the content it signed up for.</p>
+    </div>
+    <div class="so">
+      <div class="tag">Observation</div>
+      <p class="fact">India's named sneaker creators run list formats without technical depth.</p>
+      <div class="opp">The technical seat is open.</div>
+      <p class="why">Nobody in India does what Fowler and WearTesters do - the consistent, technically fluent review voice the global audience demonstrably rewards.</p>
+    </div>
+  </div>
+  <div class="folio"><span>Method 01 · Indian creators</span><span class="cite">→ 04.2</span></div>
+</section>
+
+<!-- ═══ 6 · ACT 1 CONCLUSIONS - rule departs ═══ -->
+<section class="page concl">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,50 320,50 400,10 480,-20"/></svg>
+  <div class="eyebrow">Method 01 - What the survey forces</div>
+  <h2>The seat for India's sneaker channel is empty, and the audience is already in the room.</h2>
+  <div class="c-grid">
+    <div class="c-item">
+      <div class="tag">Media</div>
+      <p>Big media works on <b>big features and storytelling formats</b> - and Mainstreet TV's silence has left the Indian sneaker media gap wide open.</p>
+    </div>
+    <div class="c-item">
+      <div class="tag">Global creators</div>
+      <p>The global space is <b>saturating</b>. What endures is the WearTesters recipe: <b>consistent format, technical depth.</b></p>
+    </div>
+    <div class="c-item">
+      <div class="tag">India</div>
+      <p>No consistent IP, no technical review voice - and <b>3,000-4,000 monthly subs</b> flowing to adjacent channels prove the community is hunting for one.</p>
+    </div>
+  </div>
+  <div class="band">
+    <div class="panel">
+      <div class="ptag">The sizing math</div>
+      <div class="eq-row"><span class="lhs">Mainstreet (~150k) + Smart Kicks + The Sneaker Guy</span><span class="rhs">≈ 200k watching today</span></div>
+      <div class="eq-row"><span class="lhs">Smart Kicks already ~180k subs + growth: 4,000/mo × 12</span><span class="rhs">≈ +50k / year</span></div>
+      <div class="eq-result">
+        <span class="big">250k</span>
+        <span class="gloss">subs - the realistic size of India's first big brand-owned sneaker channel.</span>
+      </div>
+    </div>
+    <div class="panel conjecture">
+      <div class="ptag">The working conjecture</div>
+      <q>YouTube optimises videos that keep a viewer longer on YouTube - not on the video itself.</q>
+      <p>So: <b>engineer content that recommends more of the existing popular content.</b> Smart Kicks' growth through periodic segues is this conjecture in action. Reiterated when we build the IPs.</p>
+    </div>
+  </div>
+  <div class="folio"><span>Method 01 · Conclusions</span><span class="cite">→ 04.1-04.2, 06</span></div>
+</section>
+
+<!-- ═══ 7 · THE SIX - one kink (Act 2 opens) ═══ -->
+<section class="page six">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 520,30 560,10 1280,10"/></svg>
+  <div class="eyebrow">Method 01 · Step 2 - The distillation</div>
+  <h3>Six outliers survived the survey. Each hides a repeatable format.</h3>
+  <div class="six-grid">
+    <a class="op" href="https://youtu.be/e35PVH3ksFA" target="_blank">
+      <img class="thumb" src="https://i.ytimg.com/vi/e35PVH3ksFA/hqdefault.jpg" alt="Matt Damon Sneaker Shopping">
+      <div class="meta"><h4>Celebrity Feature</h4><span class="src">Complex<span class="x">outlier</span></span></div>
+    </a>
+    <a class="op" href="https://youtu.be/4hXDxUmg2FU" target="_blank">
+      <span class="stamp">Super IP →</span>
+      <img class="thumb" src="https://i.ytimg.com/vi/4hXDxUmg2FU/hqdefault.jpg" alt="Hypebeast Diaries">
+      <div class="meta"><h4>Diaries / Storytelling</h4><span class="src">Hypebeast<span class="x">4.7×</span></span></div>
+    </a>
+    <a class="op" href="https://youtu.be/8fb7KVTVC9w" target="_blank">
+      <span class="stamp">Super IP →</span>
+      <img class="thumb" src="https://i.ytimg.com/vi/8fb7KVTVC9w/hqdefault.jpg" alt="Seth Fowler Top 10">
+      <div class="meta"><h4>Top 10s / Review</h4><span class="src">Seth Fowler<span class="x">outlier</span></span></div>
+    </a>
+    <a class="op" href="https://youtu.be/xvykdsrSYes" target="_blank">
+      <span class="stamp">Super IP →</span>
+      <img class="thumb" src="https://i.ytimg.com/vi/xvykdsrSYes/hqdefault.jpg" alt="Mumbai factory vlog">
+      <div class="meta"><h4>Factory / Testing</h4><span class="src">Smart Kicks<span class="x">62×</span></span></div>
+    </a>
+    <a class="op" href="https://youtu.be/xtxS4vbD330" target="_blank">
+      <img class="thumb" src="https://i.ytimg.com/vi/xtxS4vbD330/hqdefault.jpg" alt="Selling Travis pairs in Bengaluru">
+      <div class="meta"><h4>Resell / Money</h4><span class="src">Smart Kicks<span class="x">46.6×</span></span></div>
+    </a>
+    <a class="op" href="https://www.youtube.com/watch?v=t0tSWAx0fss" target="_blank">
+      <img class="thumb" src="https://i.ytimg.com/vi/t0tSWAx0fss/hqdefault.jpg" alt="Hong Kong sneaker street">
+      <div class="meta"><h4>Sneaker Travel</h4><span class="src">Smart Kicks<span class="x">7.2×</span></span></div>
+    </a>
+  </div>
+  <div class="folio"><span>Step 2 · The six</span><span class="cite">→ 04.1-04.2</span></div>
+</section>
+
+<!-- ═══ 8 · CELEBRITY + DIARIES - two kinks ═══ -->
+<section class="page fm">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,10 400,10 440,30 800,30 840,10 1280,10"/></svg>
+  <div class="eyebrow">Formats 1-2 of 6</div>
+  <h3>Rented reach vs owned trust.</h3>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Celebrity Feature</h4>
+      <div class="from">From Complex · Sneaker Shopping</div>
+      <p class="desc">Host + guest, retail setting. Sneaker memories, a pick at the end. The guest imports their audience.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>"Hot right now" supply self-refreshes - every release mints new guests</li>
+        <li>The format survives any guest</li>
+        <li class="warn">Gate is fee and access, not supply</li>
+      </ul>
+      <div class="rep"><span class="pct">85%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:85%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>aspiration</span><span>celebrity intimacy</span><span>insider access</span><span>status</span><span>fandom</span><span>style envy</span><span>curiosity</span><span>wealth voyeurism</span><span>relatability-surprise</span><span>validation</span></div>
+    </div>
+  </div>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Diaries / Storytelling <span class="stamp">Super IP →</span></h4>
+      <div class="from">From Hypebeast · 4.7× outlier</div>
+      <p class="desc">Mini-documentary of a creative or subculture figure. Brand is the frame, never the subject.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>Stories never exhaust</li>
+        <li>India's street &amp; craft culture is undocumented on YT</li>
+        <li class="warn">Cost is per-unit production, not supply</li>
+      </ul>
+      <div class="rep"><span class="pct">95%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:95%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>inspiration</span><span>belonging</span><span>authenticity</span><span>intimacy</span><span>discovery</span><span>craft respect</span><span>underdog pride</span><span>identity</span><span>nostalgia</span><span>India-to-world pride</span><span>being seen</span><span>subculture legitimacy</span></div>
+    </div>
+  </div>
+  <div class="folio"><span>Step 2 · Formats 1-2</span><span class="cite">→ 04.1</span></div>
+</section>
+
+<!-- ═══ 9 · TOP 10s/REVIEW + FACTORY - three kinks ═══ -->
+<section class="page fm">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 280,30 320,10 600,10 640,30 920,30 960,10 1280,10"/></svg>
+  <div class="eyebrow">Formats 3-4 of 6</div>
+  <h3>The conversion workhorse and the trust machine.</h3>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Top 10s / Review <span class="stamp">Super IP →</span></h4>
+      <div class="from">From Seth Fowler · the no-brainer classic</div>
+      <p class="desc">Countdown against a constraint - price, occasion, season.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>The format IS the search query</li>
+        <li>Axis pivot: styling &amp; education lists - infinite permutations</li>
+        <li class="warn">Never self-ranking - zero credibility</li>
+      </ul>
+      <div class="rep"><span class="pct">90%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:90%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>value-seeking</span><span>bargain pride</span><span>decision relief</span><span>FOMO</span><span>practicality</span><span>savviness</span><span>completionism</span><span>budget dignity</span><span>comparison pleasure</span><span>list satisfaction</span></div>
+    </div>
+  </div>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Factory / Testing <span class="stamp">Super IP →</span></h4>
+      <div class="from">From Smart Kicks · 62× outlier</div>
+      <p class="desc">Craft-and-testing vertical with a game-show "will it survive" arc.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>One component per episode - sole, dye, QC, destruction tests</li>
+        <li>62× signals appetite for making, not factories</li>
+        <li>Proprietary access - no creator can copy it</li>
+      </ul>
+      <div class="rep"><span class="pct">75%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:75%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>curiosity</span><span>wonder</span><span>process satisfaction</span><span>ASMR pleasure</span><span>craftsmanship respect</span><span>transparency</span><span>made-in-India pride</span><span>BTS privilege</span><span>anticipation</span><span>awe at scale</span><span>trust</span></div>
+    </div>
+  </div>
+  <div class="folio"><span>Step 2 · Formats 3-4</span><span class="cite">→ 04.2, 04.5</span></div>
+</section>
+
+<!-- ═══ 10 · RESELL + TRAVEL - four kinks ═══ -->
+<section class="page fm">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,10 200,10 240,30 420,30 460,10 640,10 680,30 860,30 900,10 1080,10 1120,30 1280,30"/></svg>
+  <div class="eyebrow">Formats 5-6 of 6</div>
+  <h3>Money travels far. Places never run out.</h3>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Resell / Money → Market Literacy</h4>
+      <div class="from">From Smart Kicks · 46.6× outlier</div>
+      <p class="desc">Valuations, flips, heat on camera - reframed: what makes a sneaker hold value.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>Money content travels beyond sneaker audiences</li>
+        <li class="warn">Store list exhausts - caps the ceiling</li>
+        <li class="warn">Anti-avatar risk: hype mechanics stay on Instagram</li>
+      </ul>
+      <div class="rep"><span class="pct">60%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:60%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>money curiosity</span><span>disbelief</span><span>scarcity thrill</span><span>hustle admiration</span><span>envy</span><span>market savvy</span><span>insider knowledge</span><span>jackpot fantasy</span><span>street-commerce romance</span><span>status</span></div>
+    </div>
+  </div>
+
+  <div class="frow">
+    <div class="fid">
+      <h4 class="name">Sneaker Travel</h4>
+      <div class="from">From Smart Kicks · 7.2× outlier</div>
+      <p class="desc">Discovery in a place - streets, markets, a city's sneaker geography. Host as scout.</p>
+      <div class="rhead">What powers repeatability</div>
+      <ul class="rlist">
+        <li>The world doesn't run out of places</li>
+        <li>India's own markets are unscouted</li>
+        <li class="warn">Product never appears in frame</li>
+      </ul>
+      <div class="rep"><span class="pct">90%</span><span class="lbl">repeatable</span></div>
+      <div class="repbar"><i style="width:90%"></i></div>
+    </div>
+    <div class="dots">
+      <div class="dhead">Brand development</div>
+      <div class="dim"><span class="k">Awareness</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Community</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Trust</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Product edu</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Consideration</span><span class="pips"><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+      <div class="dim"><span class="k">Business</span><span class="pips"><span class="pip on"></span><span class="pip on"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></span></div>
+    </div>
+    <div class="sen">
+      <div class="shead">Sentiments tapped</div>
+      <div class="tags"><span>wanderlust</span><span>discovery</span><span>treasure hunt</span><span>abundance awe</span><span>escapism</span><span>vicarious travel</span><span>adventure</span><span>cultural curiosity</span><span>take-me-there</span><span>collector's pilgrimage</span></div>
+    </div>
+  </div>
+  <div class="folio"><span>Step 2 · Formats 5-6</span><span class="cite">→ 04.2-04.3</span></div>
+</section>
+
+<!-- ═══ 11 · VERDICT - rule departs ═══ -->
+<section class="page final">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,50 320,50 400,10 480,-20"/></svg>
+  <div class="eyebrow">Step 2 - The verdict</div>
+  <h2>Six formats, ranked on what they build and what they cost.</h2>
+  <table class="rank">
+    <tr><th>Format</th><th>Repeatability</th><th>Brand dev</th><th>Cost</th><th>Cost driver</th><th>Feasibility</th><th>Overall</th></tr>
+    <tr>
+      <td class="ipn">Top 10s / Review<span class="stamp">Super IP →</span></td>
+      <td class="num">90%</td><td class="num">22/30</td><td class="cost">₹</td>
+      <td class="note">Studio + product access. Cheapest reach in the set.</td>
+      <td class="num hi">95%</td><td class="num hi">92</td>
+    </tr>
+    <tr>
+      <td class="ipn">Factory / Testing<span class="stamp">Super IP →</span></td>
+      <td class="num">75%</td><td class="num hi">26/30</td><td class="cost">₹₹ → ₹</td>
+      <td class="note">One-time set + camera rig, then cheap per episode. Access is proprietary.</td>
+      <td class="num hi">80%</td><td class="num hi">81</td>
+    </tr>
+    <tr>
+      <td class="ipn">Diaries / Storytelling<span class="stamp">Super IP →</span></td>
+      <td class="num hi">95%</td><td class="num hi">24/30</td><td class="cost">₹₹</td>
+      <td class="note">Production-heavy; scripting rigorous. Per-unit cost, infinite supply.</td>
+      <td class="num">65%</td><td class="num">80</td>
+    </tr>
+    <tr>
+      <td class="ipn">Sneaker Travel</td>
+      <td class="num">90%</td><td class="num">18/30</td><td class="cost">₹₹-₹₹₹</td>
+      <td class="note">Travel + production. Product never appears in frame - awareness without consideration.</td>
+      <td class="num">60%</td><td class="num">70</td>
+    </tr>
+    <tr>
+      <td class="ipn">Resell / Market Literacy</td>
+      <td class="num">60%</td><td class="num">17/30</td><td class="cost">₹</td>
+      <td class="note">Location shoots only - but anti-avatar risk caps its role.</td>
+      <td class="num">70%</td><td class="num">63</td>
+    </tr>
+    <tr>
+      <td class="ipn">Celebrity Feature</td>
+      <td class="num">85%</td><td class="num">19/30</td><td class="cost lo">₹₹₹</td>
+      <td class="note">Talent fees scale with guest calibre - the format's power is its cost.</td>
+      <td class="num lo">35%</td><td class="num">57</td>
+    </tr>
+  </table>
+  <p class="foot">Overall = repeatability + brand dev + feasibility, equally weighted. <span>Top 10s/Review funds the channel. Factory/Testing differentiates it. Diaries builds its world.</span> The super IPs evolve from these three.</p>
+  <div class="folio"><span>Step 2 · Verdict</span><span class="cite">→ 06, 07</span></div>
+</section>
+
+<style>
+  /* ═══ IP SLIDES ═══ */
+  .ip{padding:112px 64px 56px;}
+  .ip .iphead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:2px;}
+  .ip h3{font-size:30px;}
+  .ip .engine{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);padding:3px 9px;}
+  .ip .logline{font-size:12.5px;line-height:1.55;color:rgba(0,0,0,.8);max-width:900px;margin-bottom:10px;}
+  .ip .logline b{font-weight:600;}
+  .evo{width:100%;height:148px;display:block;margin-bottom:8px;}
+  .evo polyline{stroke:var(--ink);stroke-width:1.5;fill:none;}
+  .evo text{font-family:'Space Grotesk',sans-serif;}
+  .evo .cap{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+  .evo .cap.phen{fill:var(--berry);}
+  .evo .kl{font-size:9.5px;fill:rgba(0,0,0,.65);}
+  .devhead{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:7px;}
+  .devs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+  .dev{border:1px solid var(--ink);background:#fff;padding:8px 10px;}
+  .dev h5{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;margin-bottom:2px;}
+  .dev p{font-size:9.8px;line-height:1.4;color:rgba(0,0,0,.75);}
+  .ip .metarow{display:flex;gap:26px;align-items:center;flex-wrap:wrap;border-top:1.5px solid var(--ink);padding-top:10px;}
+  .ip .metarow .m{font-family:'Space Grotesk',sans-serif;font-size:11px;}
+  .ip .metarow .m b{font-weight:700;}
+  .ip .metarow .mlab{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(0,0,0,.5);display:block;margin-bottom:2px;}
+
+  /* ═══ SLATE ═══ */
+  .slate{background:var(--ink);color:var(--paper);padding:118px 64px 58px;}
+  .slate .eyebrow{color:var(--yellow);}
+  .slate h2{font-size:33px;margin-bottom:24px;max-width:1000px;}
+  .slate .rule line,.slate .rule polyline{stroke:var(--paper);}
+  .slate .folio{color:rgba(242,241,240,.7);}
+  .slate .folio .cite{color:var(--yellow);}
+  .sl-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;margin-bottom:26px;}
+  .sl .num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:var(--yellow);margin-bottom:6px;}
+  .sl h4{font-size:19px;margin-bottom:4px;}
+  .sl .eng{font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;}
+  .sl p{font-size:12px;line-height:1.55;color:rgba(242,241,240,.85);}
+  .sl p b{color:var(--paper);font-weight:600;}
+  .seq{border:1px solid rgba(242,241,240,.35);padding:16px 22px;}
+  .seq .ptag{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow);margin-bottom:10px;}
+  .seq p{font-size:12.5px;line-height:1.6;color:rgba(242,241,240,.88);}
+  .seq p b{color:var(--paper);font-weight:600;}
+  .seq p span{color:var(--yellow);}
+</style>
+
+<!-- ═══ 12 · IP 01 · DRIP FLIP SKIP - one kink ═══ -->
+<section class="page ip">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 520,30 560,10 1280,10"/></svg>
+  <div class="eyebrow">Step 3 - The IPs · 01</div>
+  <div class="iphead"><h3>Drip, Flip, Skip</h3><span class="engine">Reach + consideration engine</span><span class="stamp">Super IP →</span></div>
+  <p class="logline">Two guests, <b>three minutes each</b>, the Comet locker and nothing else. The <b>drip meter</b> moves live - opposite rates, judge rules. A <b>flip</b> trades one piece between fits: name your price, pull through or walk. And rarely - protected, rationed - the <b>skip</b>: the fit is so good, Comet steps aside for another brand. Engineered honesty, spent like currency.</p>
+
+  <svg class="evo" viewBox="0 0 1152 148" preserveAspectRatio="none">
+    <polyline points="0,112 200,112 260,90 470,90 530,68 740,68 800,46 1010,46 1085,-6"/>
+    <text class="cap" x="0" y="134">Day 1</text>
+    <text class="kl" x="0" y="98">1 macro judge · 2 nano/micro guests · small locker</text>
+    <text class="kl" x="264" y="106">Wardrobe grows - all SKUs in play</text>
+    <text class="kl" x="534" y="84">Macro co-hosts weekly · recalls defend rank</text>
+    <text class="kl" x="804" y="62">Celebs feature</text>
+    <text class="cap phen" x="960" y="20">Phenomenon</text>
+    <text class="kl" x="884" y="36">The audience-import IP - Hot Ones tier</text>
+  </svg>
+
+  <div class="devhead">Format devices</div>
+  <div class="devs">
+    <div class="dev"><h5>Drip Meter</h5><p>3 minutes to dress against the meter - opposite rates, judge rules.</p></div>
+    <div class="dev"><h5>Skip Counter</h5><p>All-time tally, always on screen. New viewers go back to earn the lore.</p></div>
+    <div class="dev"><h5>Judge's Veto</h5><p>One per episode, reason named on a card: Too Safe · Already Seen · Let It Breathe.</p></div>
+    <div class="dev"><h5>The Beg</h5><p>Plead for +60 seconds - the judge names the price.</p></div>
+    <div class="dev"><h5>Comment Jury</h5><p>Contested skips and next locker additions voted in the comments.</p></div>
+    <div class="dev"><h5>Drip Index</h5><p>Season leaderboard - recalled guests defend their rank.</p></div>
+    <div class="dev"><h5>The Forfeit Short</h5><p>Loser wears the winner's pick in public - documented as a Short.</p></div>
+  </div>
+
+  <div class="metarow">
+    <span class="m"><span class="mlab">Minimum cast</span><b>1 macro judge + 2 nano/micro guests</b></span>
+    <span class="m"><span class="mlab">Cadence</span><b>Weekly - the launch IP</b></span>
+    <span class="m"><span class="mlab">Prototype register</span></span>
+    <a class="chip" href="https://youtu.be/dBWEqm2h60M" target="_blank">Prototype 1</a>
+    <a class="chip" href="https://youtu.be/jPA_K5jt6ig" target="_blank">Prototype 2</a>
+  </div>
+  <div class="folio"><span>Step 3 · IP 01</span><span class="cite">→ 07</span></div>
+</section>
+
+<!-- ═══ 13 · IP 02 · THE SMASHING SNEAKERS - two kinks ═══ -->
+<section class="page ip">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,10 400,10 440,30 800,30 840,10 1280,10"/></svg>
+  <div class="eyebrow">Step 3 - The IPs · 02</div>
+  <div class="iphead"><h3>The Smashing Sneakers</h3><span class="engine">Trust engine</span><span class="stamp">Super IP →</span></div>
+  <p class="logline">One Comet insider, one influencer, and a factory turned playground. Chopping, sawing, boiling, dropping - <b>impartial by design</b>: good engineering earns street cred whoever built it, brands get pitched against brands, and when Comet loses a test, the loss goes to the design team on camera. <b>An ever-learning brand, with a paper trail.</b></p>
+
+  <svg class="evo" viewBox="0 0 1152 148" preserveAspectRatio="none">
+    <polyline points="0,112 200,112 260,90 470,90 530,68 740,68 800,46 1010,46 1085,-6"/>
+    <text class="cap" x="0" y="134">Day 1</text>
+    <text class="kl" x="0" y="98">Cutting the soles of all sneakers to see what's inside</text>
+    <text class="kl" x="264" y="106">Cred Ledger runs across brands</text>
+    <text class="kl" x="534" y="84">Torture rigs built · Wheel spins</text>
+    <text class="kl" x="804" y="62">Public stunts</text>
+    <text class="cap phen" x="960" y="20">Phenomenon</text>
+    <text class="kl" x="856" y="36">The new launch, dropped from a helicopter</text>
+  </svg>
+
+  <div class="devhead">Format devices</div>
+  <div class="devs">
+    <div class="dev"><h5>The Cred Ledger</h5><p>Running street-cred scoreboard per brand - lives in the factory, updated on camera.</p></div>
+    <div class="dev"><h5>The Autopsy Table</h5><p>Fixed cut-open ritual. Same table, same light, every episode.</p></div>
+    <div class="dev"><h5>Wheel of Torture</h5><p>Guest spins for today's test - freeze, boil, treadmill, drop rig.</p></div>
+    <div class="dev"><h5>Craftsman's Verdict</h5><p>A factory hand gives the final word - twenty years of hands beats any take.</p></div>
+    <div class="dev"><h5>The Receipt</h5><p>Failed Comet parts go to design on camera - a later episode shows the fix.</p></div>
+    <div class="dev"><h5>Second Life Shorts</h5><p>Destroyed pairs return - restored, donated, or rebuilt from recycled material.</p></div>
+  </div>
+
+  <div class="metarow">
+    <span class="m"><span class="mlab">Minimum cast</span><b>1 Comet insider + 1 micro/macro influencer</b></span>
+    <span class="m"><span class="mlab">Cadence</span><b>On deck - the switch if IP 01 stalls</b></span>
+    <span class="m"><span class="mlab">Prototype register</span></span>
+    <a class="chip" href="https://youtu.be/6x-h1PNTnhc" target="_blank">Prototype 1</a>
+    <a class="chip" href="https://youtu.be/qL1CCn4bplo" target="_blank">Prototype 2</a>
+  </div>
+  <div class="folio"><span>Step 3 · IP 02</span><span class="cite">→ 07, 04.5</span></div>
+</section>
+
+<!-- ═══ 14 · IP 03 · THE BANGALORIAN - three kinks ═══ -->
+<section class="page ip">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,30 280,30 320,10 600,10 640,30 920,30 960,10 1280,10"/></svg>
+  <div class="eyebrow">Step 3 - The IPs · 03</div>
+  <div class="iphead"><h3>The Bangalorian</h3><span class="engine">World engine</span></div>
+  <p class="logline">The best music, food, and cultural corners of Bengaluru - where the brand lives. Every visit is a story told through <b>the person behind the place</b>, never the place alone. A vicarious life the viewer aspires to, and a scrapbook the community builds together.</p>
+
+  <svg class="evo" viewBox="0 0 1152 148" preserveAspectRatio="none">
+    <polyline points="0,112 200,112 260,90 470,90 530,68 740,68 800,46 1010,46 1085,-6"/>
+    <text class="cap" x="0" y="134">Day 1</text>
+    <text class="kl" x="0" y="98">A cool music spot · an up-and-coming musician documented</text>
+    <text class="kl" x="264" y="106">The Guestlist chain grows the map</text>
+    <text class="kl" x="534" y="84">Socialite house parties · big-name rooms</text>
+    <text class="kl" x="804" y="62">Front-page guests</text>
+    <text class="cap phen" x="960" y="20">Phenomenon</text>
+    <text class="kl" x="838" y="36">A front-page celeb walks us through the lavish menu</text>
+  </svg>
+
+  <div class="devhead">Format devices</div>
+  <div class="devs">
+    <div class="dev"><h5>The Map</h5><p>A pinned Bengaluru map grows each episode - the IP's visible memory.</p></div>
+    <div class="dev"><h5>The Owner's Chair</h5><p>Every place tells its story through its person - one seat, one story, every episode.</p></div>
+    <div class="dev"><h5>The Guestlist</h5><p>This week's person nominates the next spot - the city programs the show.</p></div>
+    <div class="dev"><h5>The Off-Menu</h5><p>One thing you can't normally get - insider privilege, every visit.</p></div>
+    <div class="dev"><h5>The Scrapbook</h5><p>Each visit stamped into a physical book - the season's artefact.</p></div>
+  </div>
+
+  <div class="metarow">
+    <span class="m"><span class="mlab">Minimum cast</span><b>1 macro or celeb host</b></span>
+    <span class="m"><span class="mlab">Cadence</span><b>Later - unlocked by credibility</b></span>
+    <span class="m"><span class="mlab">Prototype register</span></span>
+    <a class="chip" href="https://youtu.be/0FkpDShuhY0" target="_blank">Prototype 1</a>
+    <a class="chip" href="https://youtu.be/6d8WoPgOEPw" target="_blank">Prototype 2</a>
+  </div>
+  <div class="folio"><span>Step 3 · IP 03</span><span class="cite">→ 07, 05</span></div>
+</section>
+
+<!-- ═══ 15 · THE SLATE - rule departs ═══ -->
+<section class="page slate">
+  <svg class="rule" viewBox="0 0 1280 60" preserveAspectRatio="none"><polyline points="0,50 320,50 400,10 480,-20"/></svg>
+  <div class="eyebrow">Step 3 - The slate</div>
+  <h2>Three IPs. Three engines. One at a time.</h2>
+  <div class="sl-grid">
+    <div class="sl">
+      <div class="num">IP 01</div>
+      <h4>Drip, Flip, Skip</h4>
+      <div class="eng">Reach + consideration</div>
+      <p><b>Weekly, from day one.</b> Product on feet in every episode, judged in public. The locker is the game; the personas are the fuel; the skip is the trust bank.</p>
+    </div>
+    <div class="sl">
+      <div class="num">IP 02</div>
+      <h4>The Smashing Sneakers</h4>
+      <div class="eng">Trust</div>
+      <p><b>On deck.</b> Same production footprint as IP 01 - one location, one crew day. If IP 01 stalls, the switch is ready. Proprietary access no creator can copy.</p>
+    </div>
+    <div class="sl">
+      <div class="num">IP 03</div>
+      <h4>The Bangalorian</h4>
+      <div class="eng">World</div>
+      <p><b>Later, by design.</b> Not a cost gate - an identity gate. Launched early, Comet becomes a lifestyle channel with no spine. Launched at scale, it's expansion, not confusion.</p>
+    </div>
+  </div>
+  <div class="seq">
+    <span class="ptag">The sequencing logic</span>
+    <p>One IP at a time - <b>a channel earns one promise before it makes a second.</b> Smart Kicks proved what segues cost; Formal Edit proved what a buried niche looks like. And every device above obeys the conjecture: <span>Comment Juries, Skip lore, Guestlist chains - content engineered to send viewers deeper into the channel, not just through the video.</span></p>
+  </div>
+  <div class="folio"><span>Step 3 · The slate</span><span class="cite">→ 06, 07</span></div>
+</section>
+</body>
+</html>
